@@ -21,11 +21,15 @@ permissions:
 
 jobs:
   release:
+    # The template itself is never released (derived repositories are not templates).
     if: |
-      github.event_name == 'workflow_dispatch' ||
+      !github.event.repository.is_template &&
       (
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main'
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main'
+        )
       )
     uses: winccoa-tools-pack/.github/.github/workflows/reusable-release.yml@main
     with:

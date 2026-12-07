@@ -33,3 +33,23 @@ topics:
 security:
   enable_vulnerability_alerts: true
   enable_automated_security_fixes: true
+
+# Configuration for the manual "Approve Open PR Workflows" action.
+# Placing settings here keeps configuration with repository-managed settings.
+auto_approve:
+  dependabot_only: true
+  # List workflow names to target; empty list means any workflow triggered by PRs.
+  workflows:
+    - "CI/CD Pipeline"
+    - "PR Labels"
+
+# Actions permissions: control which actions are allowed to run in this repository.
+actions_permissions:
+  enabled: true
+  allowed_actions: all
+
+# Default workflow permissions for the repository (controls GITHUB_TOKEN scope).
+# can_approve_pull_request_reviews lets Actions approve PRs (Dependabot and auto-approve workflows).
+workflow_permissions:
+  default_workflow_permissions: "read"
+  can_approve_pull_request_reviews: true
