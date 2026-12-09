@@ -1,13 +1,37 @@
-# PR labeler configuration for VS Code extension template
-extension:
-  - paths:
-      - 'src/**'
-      - 'package.json'
+
+# .github/labeler.yml  — actions/labeler v6 schema
+# Label names must exist in .github/labels.yml (synced by sync-labels.yml).
+
+source:
+  - changed-files:
+      - any-glob-to-any-file: 'src/**'
+      - any-glob-to-any-file: '!src/**/*.md'
+      - any-glob-to-any-file: '!src/test/**'
 
 ci:
-  - paths:
-      - '.github/workflows/**'
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: 'README.md'
+      - any-glob-to-any-file: 'CHANGELOG.md'
+      - any-glob-to-any-file: 'CONTRIBUTING.md'
+      - any-glob-to-any-file: 'docs/**'
 
 tests:
-  - paths:
-      - 'test/**'
+  - changed-files:
+      - any-glob-to-any-file: 'src/test/**'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: 'package.json'
+      - any-glob-to-any-file: 'package-lock.json'
+
+config:
+  - changed-files:
+      - any-glob-to-any-file: 'tsconfig*.json'
+      - any-glob-to-any-file: 'webpack.config.js'
+      - any-glob-to-any-file: 'eslint.config.*'
+      - any-glob-to-any-file: '.prettierrc*'
+      - any-glob-to-any-file: '.markdownlint*'

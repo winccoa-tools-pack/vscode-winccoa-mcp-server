@@ -1,225 +1,355 @@
-# WinCC OA VS Code Extension Template
+# WinCC OA MCP Server
 
-Minimal starter template for creating VS Code extensions for WinCC OA with Git Flow workflow.
+<div align="center">
 
-## 🚀 Quick Start
+![Version](https://img.shields.io/badge/version-1.9.2-blue.svg)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![VS Code](https://img.shields.io/badge/VS%20Code-1.108.0-007ACC.svg)
 
-### Initial Setup
+**Model Context Protocol server for WinCC OA - enables AI assistants to interact with WinCC OA projects**
 
-1. **Create repository from this template**
+[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Known Issues](#-known-issues)
 
+</div>
+
+---
+
+> **⚠️ EXPERIMENTAL - Preview Release**
+> 
+> This extension is in **experimental/preview** state. Features may change, break, or be incomplete.
+> 
+> **Known Limitations:**
+> - Not all MCP Server features are available when using the **npm package installation method**
+> - Some tools (e.g., Modbus, advanced datapoint operations) require the **Git installation method**
+> - If you encounter missing tools or errors, switch to Git installation in settings: `"winccoa.mcp.installMethod": "git"`
+> 
+> **Tip:** If the extension doesn't work as expected, try `Ctrl+Shift+P` → `Reload Window` to refresh.
+
+---
+
+## 🎯 Motivation
+
+This extension provides a **Model Context Protocol (MCP) Server** for WinCC OA, acting as a bridge between AI assistants (like GitHub Copilot) and your WinCC OA projects.
+
+**Note**: This extension uses the officially provided [WinCC OA MCP Webserver](https://github.com/winccoa/winccoa-ae-js-mcpserver) interface developed by Siemens. The extension automates the installation, configuration, and integration of this official webserver into your VS Code workflow.
+
+The goal is to enable developers to use natural language commands to:
+
+- 🔍 Search and query datapoints
+- 📊 List and monitor managers
+- 📈 Get datapoint values and types
+- ✅ Check manager status
+- 🗂️ Analyze WinCC OA project structure
+- ⚡ Execute CTL scripts
+
+---
+
+## 🎬 See It In Action
+
+![WinCC OA MCP Server Demo](https://github.com/winccoa-tools-pack/vscode-winccoa-mcp-server/blob/develop/resources/Animation.gif?raw=true)
+
+---
+
+## ✨ Features
+
+### 🧙 Auto-Setup Wizard
+
+- **One-Click Installation**: Automatically clones, installs, and configures MCP Server
+- **Smart Manager Installation**: Post-setup dialog for WinCC OA manager configuration
+  - **Automatic Mode**: Writes manager to `config/progs` file with auto-assigned number
+  - **Manual Mode**: Shows comprehensive setup instructions
+- **Auto-Number Assignment**: Finds next free `-num X` number automatically
+- **Restart Reminder**: Clear instructions about project restart requirements
+
+### 🔌 Persistent Client Architecture
+
+- **Auto-Detection**: Reads MCP configuration from project's `.env` file
+- **Auto-Connect**: Connects to MCP Server on extension activation
+- **Auto-Reconnect**: Monitors connection with configurable heartbeat
+- **Project Integration**: Seamless switching between WinCC OA projects
+
+### 🤖 Language Model Tools
+
+This extension no longer registers Copilot-specific **Language Model Tools**.
+
+Instead, it installs/configures an MCP server and writes/updates VS Code's native MCP configuration (`mcp.servers`) so Copilot can call the server's tools directly.
+
+### ⚙️ User Settings
+
+Configurable options in VS Code Settings:
+
+- **Log Level**: Filter log output (debug, info, warn, error)
+- **Auto-Reconnect**: Enable/disable automatic reconnection (default: true)
+- **Reconnect Retries**: Configure retry attempts 0-10 (default: 3)
+- **Heartbeat Interval**: Configure heartbeat check frequency 5s-5min (default: 30s)
+- **Show Notifications**: Toggle reconnect notifications (default: true)
+
+### 📊 Status Bar UI
+
+- **Connection Status**: Live indicator (🪄 Connected / ⚠️ Disconnected)
+- **QuickPick Menu**: Click status bar for context-aware actions
+  - **Connected**: Show Server Info, Disconnect, Reconnect, Show Logs
+  - **Disconnected**: Connect, Run Setup, Show Logs
+
+---
+
+## 📥 Installation
+
+### Prerequisites
+
+- **WinCC OA Project Admin Extension** (required for automatic project detection)
+- **WinCC OA 3.21+** (officially supported version)
+- **Node.js 14+** (for MCP Server runtime)
+
+### From VS Code Marketplace
+
+1. Open VS Code
+2. Go to Extensions (`Ctrl+Shift+X`)
+3. Search for "WinCC OA MCP Server"
+4. Click "Install"
+
+---
+
+## 🚀 Setup
+
+### Automatic Setup (Recommended)
+
+1. **Install Extensions**:
+   - Install **WinCC OA MCP Server** extension
+   - Install **WinCC OA Project Admin** extension (dependency)
+
+2. **Select Project**:
+   - Open WinCC OA Project Admin view
+   - Select your project from the list
+
+3. **Run Setup Wizard**:
+   - If MCP Server not found, extension prompts: "Run Setup Wizard"
+   - Click "Install" to start automatic installation
+   - Wait for progress: Clone → Install → Generate Token → Configure → Build
+
+4. **Add Manager** (v1.1.0):
+   - After installation, dialog appears: "Add MCP Server manager?"
+   - Choose **Automatic** or **Manual Instructions**
+
+   **Automatic Mode:**
+   - Extension writes manager to `config/progs` file
+   - Auto-assigns next free manager number
+   - Shows restart reminder
+
+   **Manual Mode:**
+   - Webview panel with comprehensive instructions
+   - Two setup options:
+     - **Option 1 (Recommended)**: Via PMON Console
+     - **Option 2**: Direct `config/progs` file editing
+   - Copy-ready manager options string
+
+5. **Restart WinCC OA Project**:
+   - ⚠️ **IMPORTANT**: Close and reopen your WinCC OA project
+   - Manager will appear in PMON Console
+   - Manager starts automatically (start mode: always, 3 retries)
+
+6. **Verify Connection**:
+   - Check status bar: Should show "🪄 WinCC OA Copilot"
+   - Click status bar → "Show Server Info" to verify
+
+### Manual Setup
+
+If auto-setup fails or you prefer manual installation:
+
+<details>
+<summary>Click to expand manual setup steps</summary>
+
+1. **Clone MCP Server repository**:
    ```bash
-   # Via GitHub CLI
-   gh repo create winccoa-tools-pack/<your-extension-name> \
-     --template winccoa-tools-pack/template-vscode-extension \
-     --public
+   cd <your-project>/javascript
+   git clone https://github.com/winccoa/winccoa-ae-js-mcpserver.git mcpServer
    ```
 
-2. **Clone and initialize Git Flow**
-
+2. **Install dependencies and build**:
    ```bash
-   git clone https://github.com/winccoa-tools-pack/<your-extension-name>
-   cd <your-extension-name>
-
-   # Run the setup script (PowerShell)
-   .\setup-gitflow.ps1
-
-   # Or manually
-   git flow init -d
-   git push -u origin develop
-   ```
-
-3. **Install dependencies and build**
-
-   ```bash
+   cd mcpServer/mcpWinCCOA
    npm install
-   npm run compile
-   npm test
+   npm run build
    ```
 
-## 🌳 Git Flow Workflow
-
-This template uses [Git Flow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow) for branch management:
-
-### Branch Structure
-
-- **`main`** - Production-ready code (stable releases)
-- **`develop`** - Integration branch (pre-release features)
-- **`feature/*`** - New features
-- **`release/*`** - Release preparation
-- **`hotfix/*`** - Emergency fixes for production
-
-### Common Commands
-
-```bash
-# Start a new feature
-git flow feature start my-feature
-
-# Finish feature (merges to develop)
-git flow feature finish my-feature
-
-# Start a release
-git flow release start 1.0.0
-
-# Finish release (merges to main and develop, creates tag)
-git flow release finish 1.0.0
-
-# Hotfix for production
-git flow hotfix start 1.0.1
-git flow hotfix finish 1.0.1
-```
-
-### Branch Protection
-
-The `setup-gitflow.ps1` script applies protection rules:
-
-- **main**: Requires PR reviews, status checks, no force pushes
-- **develop**: Requires PR reviews, status checks, allows force pushes (for rebasing)
-
-## 🔐 VS Code Marketplace Publishing Setup
-
-To enable automatic publishing to the VS Code Marketplace when creating releases, you need to configure a Personal Access Token:
-
-### Why VSCE_PAT is Required
-
-The `release.yml` workflow automatically publishes your extension to the VS Code Marketplace when you merge a release PR to `main`. This requires authentication with Azure DevOps.
-
-### How to Get a Personal Access Token
-
-1. **Go to Azure DevOps**
-
-   - Navigate to: <https://dev.azure.com>
-
-2. **Create Personal Access Token**
-
-   - Click on your profile → **Personal access tokens**
-   - Click **+ New Token**
-   - Name: `VS Code Marketplace Publishing`
-   - Organization: **All accessible organizations**
-   - Expiration: Choose appropriate duration
-   - Scopes: **Marketplace** → **Manage** (check the box)
-   - Click **Create**
-   - **Copy the token** (you won't see it again!)
-
-3. **Add Token to Repository**
-   - Go to your GitHub repository settings
-   - Navigate to **Settings** → **Secrets and variables** → **Actions**
-   - Click **"New repository secret"**
-   - Name: `VSCE_PAT`
-   - Value: Paste your Personal Access Token
-   - Click **"Add secret"**
-
-### Publisher Setup
-
-You also need a publisher account on the VS Code Marketplace:
-
-1. **Create Publisher**
-
-   - Go to <https://marketplace.visualstudio.com/manage>
-   - Click **Create publisher**
-   - Fill in publisher details (ID, name, etc.)
-   - Your publisher ID should match the `publisher` field in `package.json`
-
-2. **Update package.json**
-
-   ```json
-   {
-     "publisher": "your-publisher-id",
-     "name": "your-extension-name"
-   }
+3. **Create `.env` file** in `mcpWinCCOA/build/.env`:
+   ```env
+   MCP_API_TOKEN=your-secure-token-here
+   MCP_MODE=http
+   MCP_HTTP_PORT=3001
+   MCP_HTTP_HOST=0.0.0.0
+   MCP_AUTH_TYPE=bearer
+   RATE_LIMIT_ENABLED=true
+   MCP_CORS_ENABLED=true
+   MCP_CORS_ORIGINS=*
+   WINCCOA_FIELD=default
+   TOOLS=datapoints/dp_basic,datapoints/dp_create,datapoints/dp_set,manager/manager_list,archive/archive_query
    ```
 
-### Testing Without VSCE_PAT
+4. **Add manager to PMON**:
+   
+   **Option 1 - Via PMON Console** (Recommended):
+   - Open PMON Console
+   - Click "Add Manager"
+   - Configure:
+     - Component: `node`
+     - Start Mode: `always`
+     - Seconds to Kill: `30`
+     - Restart Count: `3`
+     - Reset Min: `1`
+     - Options: `-num 2 mcpServer /path/to/mcpWinCCOA/build/index_http.js`
 
-If `VSCE_PAT` is not configured, the workflow will:
+   **Option 2 - Edit config/progs**:
+   - Open `<project>/config/progs`
+   - Add this line (before comments):
+     ```
+     node             | always |      30 |        3 |        1 |-num 2 mcpServer /path/to/mcpWinCCOA/build/index_http.js
+     ```
+   - Save file and restart WinCC OA project
 
-- ✅ Still run tests and build the extension
-- ✅ Create GitHub releases with VSIX files
-- ⚠️ Skip Marketplace publishing with a warning message
+5. **Restart WinCC OA Project**
 
-You can always publish manually later:
+</details>
 
-```bash
-vsce publish
+---
+
+## 💡 Usage
+
+### With GitHub Copilot
+
+Use natural language to interact with your WinCC OA project:
+
+```
+"Show me all datapoints with 'pump' in the name"
+"What's the current value of System1:Tank.level?"
+"List all running managers"
+"Get the type information for ExampleDP_Arg1"
+"Execute the test script in scripts/tests/myTest.ctl"
 ```
 
-## 📦 Development
+### Status Bar Menu
 
-```bash
-# Install dependencies
-npm install
+Click "🪄 WinCC OA Copilot" in the status bar to access:
 
-# Compile TypeScript
-npm run compile
+**When Connected:**
+- 📊 **Show Server Info**: View project, URL, and available tools
+- 🔌 **Disconnect**: Close connection to MCP Server
+- 🔄 **Reconnect**: Reconnect to server
+- 📋 **Show Logs**: Open extension output channel
 
-# Watch mode (auto-compile on changes)
-npm run watch
+**When Disconnected:**
+- 🔌 **Connect**: Connect to MCP Server
+- 🛠️ **Run Setup**: Start MCP Server installation wizard
+- 📋 **Show Logs**: Open extension output channel
 
-# Run tests
-npm test
+### Commands
 
-# Package extension (.vsix file)
-npm run package
+Available via Command Palette (`Ctrl+Shift+P`):
 
-# Run lint
-npm run lint
-```
-
-## 🎯 Testing Your Extension
-
-Press `F5` in VS Code to open a new Extension Development Host window with your extension loaded.
-
-## Triggering the Image Build (Safe Example)
-
-If you want to build and test the WinCC OA Docker image from this repository, prefer supplying your own Docker Hub namespace and repo to avoid accidental pushes to upstream.
-
-```powershell
-# Example: dispatch the build workflow and set your namespace/repo
-gh workflow run build-winccoa-image.yml \
-   -f docker_namespace=your-docker-namespace \
-   -f repo_name=your-repo-name \
-   -f node_version=20
-```
-
-If you do not provide `docker_namespace` or `repo_name`, the workflow will default `docker_namespace` to the repository owner and `repo_name` to the repository name; push steps will be skipped if `DOCKER_USER`/`DOCKER_PASSWORD` secrets are missing.
-
-## 🏆 Recognition
-
-Special thanks to all our [contributors](https://github.com/orgs/winccoa-tools-pack/people) who make this project possible!
-
-### Key Contributors
-
-- **Martin Pokorny** ([@mPokornyETM](https://github.com/mPokornyETM)) - Creator & Lead Developer
-- And many more amazing contributors!
+- `WinCC OA: Connect to MCP Server`
+- `WinCC OA: Disconnect from MCP Server`
+- `WinCC OA: Reconnect to MCP Server`
+- `WinCC OA: Show Server Info`
+- `WinCC OA: Run Setup Wizard`
+- `WinCC OA: Show Logs`
 
 ---
 
-## 📜 License
+## ⚙️ Configuration
 
-This project is basically licensed under the **MIT License** - see the [LICENSE](https://github.com/winccoa-tools-pack/.github/blob/main/LICENSE) file for details.
+### Essential Settings
 
-It might happens, that the partial repositories contains third party SW which are using other license models.
+| Setting                             | Default | Description                                              |
+| ----------------------------------- | ------- | -------------------------------------------------------- |
+| `winccoa.mcp.logLevel`              | `info`  | Log verbosity: `debug`, `info`, `warn`, `error`          |
+| `winccoa.mcp.autoReconnect`         | `true`  | Enable automatic reconnection on connection loss         |
+| `winccoa.mcp.reconnectRetries`      | `3`     | Number of retry attempts (0-10)                          |
+| `winccoa.mcp.heartbeatInterval`     | `30000` | Heartbeat check interval in ms (5000-300000)             |
+| `winccoa.mcp.showNotifications`     | `true`  | Show notifications for reconnect events                  |
 
----
-
-## ⚠️ Disclaimer
-
-**WinCC OA** and **Siemens** are trademarks of Siemens AG. This project is not affiliated with, endorsed by, or sponsored by Siemens AG. This is a community-driven open source project created to enhance the development experience for WinCC OA developers.
-
----
-
-## 🎉 Thank You
-
-Thank you for using WinCC OA tools package!
-We're excited to be part of your development journey. **Happy Coding! 🚀**
+💡 **Tip**: Set log level to `debug` when reporting bugs for detailed diagnostics.
 
 ---
 
-## Quick Links
+## 🐛 Known Issues
 
-- [📦 VS Code Marketplace](https://marketplace.visualstudio.com/search?term=tag%3Awincc-oa&target=VSCode&category=All%20categories&sortBy=Relevance)
-- [SIMATIC WinCC Open Architecture](https://www.siemens.com/global/en/products/automation/industry-software/automation-software/scada/simatic-wincc-oa.html)
-- [SIMATIC WinCC Open Architecture official documentation](https://www.winccoa.com/documentation/WinCCOA/latest/en_US/index.html)
-- [ETM Company](https://www.winccoa.com/company.html)
+### Manager Installation
 
-<center>Made with ❤️ for and by the WinCC OA community</center>
+1. **Project Restart Required**:
+   - After adding MCP Server manager, the WinCC OA project **must be restarted**
+   - Manager will not appear in PMON until restart
+   - This is a WinCC OA limitation - `config/progs` is only read at startup
+
+2. **WinCC OA Complete Restart Sometimes Needed**:
+   - ⚠️ **Known Issue**: Sometimes a simple project restart is not enough
+   - **Symptom**: Manager does not appear in PMON Console even after project restart
+   - **Workaround**: Close WinCC OA completely and reopen it
+   - **Root Cause**: WinCC OA caching issue with PMON configuration
+   - **Recommendation**: If manager doesn't appear after first restart, close and reopen WinCC OA
+
+### Connection & Auto-Reconnect
+
+1. **Initial Connection Delay**:
+   - First connection after project start may take 2-3 seconds
+   - MCP Server needs time to initialize Node.js manager
+
+2. **Auto-Reconnect Notifications**:
+   - Can be disabled in settings: `winccoa.mcp.showNotifications`
+   - Notifications appear during temporary connection loss (e.g., server restart)
+
+---
+
+## 🔧 Troubleshooting
+
+### Manager Not Appearing
+
+**Symptom**: Manager not visible in PMON Console after restart
+
+**Solution**:
+1. Restart WinCC OA project again
+2. If still not visible: **Close WinCC OA completely and reopen**
+3. Verify entry in `<project>/config/progs` file
+4. Check manager number is unique (no conflicts with existing managers)
+
+### Connection Failed
+
+**Symptom**: Status bar shows "⚠️ WinCC OA Copilot" (red/yellow)
+
+**Solution**:
+1. Check MCP Server manager is running in PMON
+2. Verify `.env` file exists: `<project>/javascript/mcpServer/mcpWinCCOA/build/.env`
+3. Check port 3001 is not blocked by firewall
+4. Check logs: Click status bar → "Show Logs"
+
+### Setup Wizard Fails
+
+**Symptom**: Installation errors during setup wizard
+
+**Solution**:
+1. Check Node.js is installed: `node --version`
+2. Check Git is installed: `git --version`
+3. Check internet connection (for git clone and npm install)
+4. Try manual setup (see [Manual Setup](#manual-setup))
+
+---
+
+## 📚 Requirements
+
+- **VS Code**: 1.110.0 or higher
+- **WinCC OA**: 3.21 or higher (officially supported)
+- **Node.js**: 14 or higher (for MCP Server runtime)
+- **WinCC OA Project Admin Extension**: Required for automatic project detection
+
+---
+
+## License
+
+MIT © Richard Janisch - See [LICENSE](LICENSE) file for details
+
+---
+
+## 🙏 Acknowledgments
+
+- WinCC OA development team for the MCP Server implementation
+- GitHub Copilot / VS Code team for MCP integration
+- VS Code extension development community
