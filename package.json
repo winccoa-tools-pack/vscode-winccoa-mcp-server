@@ -156,7 +156,7 @@
     "vscode-test": "^1.6.1"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@winccoa-tools-pack/npm-winccoa-core": "0.2.6"
   }
 }
