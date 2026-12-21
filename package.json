@@ -140,7 +140,7 @@
     "@types/node": "^24.19.5",
     "@types/sinon": "^22.0.2",
     "@types/vscode": "^1.80.0",
-    "@vscode/test-electron": "^2.3.9",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "typescript-eslint": "^8.76.0",
     "chai": "^6.3.0",
