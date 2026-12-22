@@ -157,6 +157,6 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@winccoa-tools-pack/npm-winccoa-core": "0.2.6"
+    "@winccoa-tools-pack/npm-winccoa-core": "2.0.11"
   }
 }
