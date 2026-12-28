@@ -152,7 +152,7 @@
     "prettier": "^3.10.3",
     "sinon": "^22.1.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.2.0",
+    "typescript": "^6.0.3",
     "vscode-test": "^1.6.1"
   },
   "dependencies": {
